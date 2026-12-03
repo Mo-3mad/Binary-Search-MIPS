@@ -1,0 +1,9 @@
+﻿*.o
+*.exe
+*.pdf
+*.pptx
+*.docx
+*.doc
+~$*
+.DS_Store
+Thumbs.db

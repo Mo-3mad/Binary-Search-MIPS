@@ -1,0 +1,94 @@
+.data
+arr :.word 2, 4, 5, 6, 8, 10, 12, 14, 16, 19
+space: .asciiz " " 
+inputmsg: .asciiz "What are you looking for?\n" 
+outputmsg: .asciiz "You will find it at index :" 
+notfound: .asciiz "Sorry, it's not in the array." 
+.text
+main:
+li $v0 4
+la $a0,inputmsg
+syscall #print inputmsg
+li $v0,5 ##get input
+syscall
+move $s0,$v0 #store the key in $s0
+######################################
+la $a0,arr #pass arr[]
+li $a1,0 #pass l
+li $a2,9 #pass h
+move $a3,$s0 #pass key
+jal Binsearch
+######################################
+move $s1 ,$v0 #store the index in $s1
+beq $s1,-1,ntfound
+li $v0 4
+la $a0,outputmsg
+syscall #print outputmsg
+li $v0,1
+move $a0,$s1
+syscall
+j exitmain
+ntfound:
+li $v0 ,4
+la $a0, notfound
+syscall
+######################################
+#exit
+exitmain:
+li $v0,10 
+syscall 
+######################################
+Binsearch:
+######################################
+ # Weneedtostore7 registerstostack
+ addi $sp,$sp,-28
+ sw $ra,0($sp) 
+ sw $a0,4($sp)#arr
+ sw $a1,8($sp)#l
+ sw $a2,12($sp)#h
+ sw $a3,16($sp)#key
+ sw $s0,20($sp)
+ sw $s1,24($sp)
+######################################
+#get midpoint
+whileloop:
+sle $t0,$a1,$a2
+beqz $t0,exit_while
+add $t1,$a1,$a2
+div $t1,$t1,2 
+move $s1,$t1 #s1=m
+#######################################
+#get arr[m]
+mul $t2,$s1,4
+add $t4,$a0,$t2
+lw $s0,($t4) #$s0=arr[m]
+ifwhile: #if(arr[m]>key)
+beq $s0,$a3,exitbinsearch
+sle $t3,$a3,$s0
+beqz $t3,else
+addi $a2 ,$s1,-1 #h=m-1
+j whileloop
+else:
+addi $a1 ,$s1,1 #l=m+1
+j whileloop
+exit_while:
+li $s1,-1 #return -1
+exitbinsearch:
+ move $v0,$s1 #move index to output
+ lw $ra,0($sp) 
+ lw $a0,4($sp)
+ lw $a1,8($sp)
+ lw $a2,12($sp)
+ lw $a3,16($sp)
+ lw $s0,20($sp)
+ lw $s1,24($sp)
+ addi $sp,$sp,28
+ jr $ra
+
+  
+  
+  
+  
+  
+  
+
